@@ -11,8 +11,7 @@
     "output": "release/${version}"
   },
   "files": [
-    "dist",
-    "dist-electron",
+    "out",
     "!*.png",
     "!preview*.png",
     "!*.md",

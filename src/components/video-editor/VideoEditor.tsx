@@ -1000,7 +1000,7 @@ export default function VideoEditor() {
 		try {
 			const result = await window.electronAPI.revealInFolder(filePath);
 			if (!result.success) {
-				const errorMessage = result.error || result.message || "Failed to reveal item in folder.";
+				const errorMessage = result.error || "Failed to reveal item in folder.";
 				console.error("Failed to reveal in folder:", errorMessage);
 				toast.error(errorMessage);
 			}

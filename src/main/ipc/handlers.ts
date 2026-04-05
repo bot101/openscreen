@@ -16,9 +16,9 @@ import {
 	normalizeRecordingSession,
 	type RecordingSession,
 	type StoreRecordedSessionInput,
-} from "../../src/lib/recordingSession";
+} from "../../lib/recordingSession";
 import { mainT } from "../i18n";
-import { RECORDINGS_DIR } from "../main";
+import { RECORDINGS_DIR } from "../index";
 
 const PROJECT_FILE_EXTENSION = "openscreen";
 const SHORTCUTS_FILE = path.join(app.getPath("userData"), "shortcuts.json");
@@ -28,6 +28,23 @@ type SelectedSource = {
 	name: string;
 	[key: string]: unknown;
 };
+
+function isValidSelectedSource(value: unknown): value is SelectedSource {
+	if (!value || typeof value !== "object") return false;
+	const source = value as Record<string, unknown>;
+	return typeof source.name === "string" && typeof source.id === "string";
+}
+
+function isSafeExternalUrl(url: string) {
+	try {
+		const parsed = new URL(url);
+		return (
+			parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "mailto:"
+		);
+	} catch {
+		return false;
+	}
+}
 
 let selectedSource: SelectedSource | null = null;
 let currentProjectPath: string | null = null;
@@ -229,7 +246,10 @@ export function registerIpcHandlers(
 		}));
 	});
 
-	ipcMain.handle("select-source", (_, source: SelectedSource) => {
+	ipcMain.handle("select-source", (_, source: unknown) => {
+		if (!isValidSelectedSource(source)) {
+			return null;
+		}
 		selectedSource = source;
 		const sourceSelectorWin = getSourceSelectorWindow();
 		if (sourceSelectorWin) {
@@ -444,6 +464,10 @@ export function registerIpcHandlers(
 	});
 
 	ipcMain.handle("open-external-url", async (_, url: string) => {
+		if (typeof url !== "string" || !isSafeExternalUrl(url)) {
+			return { success: false, error: "Invalid URL" };
+		}
+
 		try {
 			await shell.openExternal(url);
 			return { success: true };

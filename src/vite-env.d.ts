@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-/// <reference types="../electron/electron-env" />
 
 interface ProcessedDesktopSource {
 	id: string;
@@ -17,6 +16,9 @@ interface CursorTelemetryPoint {
 
 interface Window {
 	electronAPI: {
+		hudOverlayHide: () => void;
+		hudOverlayClose: () => void;
+		getAssetBasePath: () => Promise<string | null>;
 		getSources: (opts: Electron.SourcesOptions) => Promise<ProcessedDesktopSource[]>;
 		switchToEditor: () => Promise<void>;
 		openSourceSelector: () => Promise<void>;
@@ -53,7 +55,6 @@ interface Window {
 			message?: string;
 			error?: string;
 		}>;
-		getAssetBasePath: () => Promise<string | null>;
 		setRecordingState: (recording: boolean) => Promise<void>;
 		getCursorTelemetry: (videoPath?: string) => Promise<{
 			success: boolean;
@@ -84,6 +85,13 @@ interface Window {
 		getCurrentRecordingSession: () => Promise<{
 			success: boolean;
 			session?: import("./lib/recordingSession").RecordingSession;
+		}>;
+		readBinaryFile: (filePath: string) => Promise<{
+			success: boolean;
+			data?: ArrayBuffer;
+			path?: string;
+			message?: string;
+			error?: string;
 		}>;
 		clearCurrentVideoPath: () => Promise<{ success: boolean }>;
 		saveProjectFile: (
@@ -116,6 +124,10 @@ interface Window {
 		onMenuLoadProject: (callback: () => void) => () => void;
 		onMenuSaveProject: (callback: () => void) => () => void;
 		onMenuSaveProjectAs: (callback: () => void) => () => void;
+		getPlatform: () => Promise<string>;
+		revealInFolder: (filePath: string) => Promise<{ success: boolean; error?: string }>;
+		getShortcuts: () => Promise<unknown>;
+		saveShortcuts: (shortcuts: unknown) => Promise<{ success: boolean; error?: string }>;
 		setMicrophoneExpanded: (expanded: boolean) => void;
 		setHasUnsavedChanges: (hasChanges: boolean) => void;
 		onRequestSaveBeforeClose: (callback: () => Promise<boolean> | boolean) => () => void;

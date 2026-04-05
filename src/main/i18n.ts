@@ -1,12 +1,12 @@
 // Lightweight i18n for the Electron main process.
 // Imports the same JSON translation files used by the renderer.
 
-import commonEn from "../src/i18n/locales/en/common.json";
-import dialogsEn from "../src/i18n/locales/en/dialogs.json";
-import commonEs from "../src/i18n/locales/es/common.json";
-import dialogsEs from "../src/i18n/locales/es/dialogs.json";
-import commonZh from "../src/i18n/locales/zh-CN/common.json";
-import dialogsZh from "../src/i18n/locales/zh-CN/dialogs.json";
+import commonEn from "../i18n/locales/en/common.json";
+import dialogsEn from "../i18n/locales/en/dialogs.json";
+import commonEs from "../i18n/locales/es/common.json";
+import dialogsEs from "../i18n/locales/es/dialogs.json";
+import commonZh from "../i18n/locales/zh-CN/common.json";
+import dialogsZh from "../i18n/locales/zh-CN/dialogs.json";
 
 type Locale = "en" | "zh-CN" | "es";
 type Namespace = "common" | "dialogs";

@@ -1,15 +1,28 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BrowserWindow, ipcMain, screen } from "electron";
+import { BrowserWindow, ipcMain, screen, shell } from "electron";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
-const APP_ROOT = path.join(__dirname, "..");
-const VITE_DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
-const RENDERER_DIST = path.join(APP_ROOT, "dist");
+const APP_ROOT = path.join(moduleDir, "../..");
+const VITE_DEV_SERVER_URL = process.env["ELECTRON_RENDERER_URL"];
+const RENDERER_DIST = path.join(APP_ROOT, "out/renderer");
 const HEADLESS = process.env["HEADLESS"] === "true";
 
 let hudOverlayWindow: BrowserWindow | null = null;
+
+function hardenWebContents(win: BrowserWindow) {
+	win.webContents.setWindowOpenHandler(({ url }) => {
+		if (/^https?:\/\//i.test(url)) {
+			void shell.openExternal(url);
+		}
+		return { action: "deny" };
+	});
+
+	win.webContents.on("will-navigate", (event) => {
+		event.preventDefault();
+	});
+}
 
 ipcMain.on("hud-overlay-hide", () => {
 	if (hudOverlayWindow && !hudOverlayWindow.isDestroyed()) {
@@ -44,12 +57,15 @@ export function createHudOverlayWindow(): BrowserWindow {
 		hasShadow: false,
 		show: !HEADLESS,
 		webPreferences: {
-			preload: path.join(__dirname, "preload.mjs"),
+			preload: path.join(moduleDir, "../preload/index.mjs"),
 			nodeIntegration: false,
 			contextIsolation: true,
+			sandbox: true,
 			backgroundThrottling: false,
 		},
 	});
+
+	hardenWebContents(win);
 
 	win.webContents.on("did-finish-load", () => {
 		win?.webContents.send("main-process-message", new Date().toLocaleString());
@@ -94,13 +110,16 @@ export function createEditorWindow(): BrowserWindow {
 		backgroundColor: "#000000",
 		show: !HEADLESS,
 		webPreferences: {
-			preload: path.join(__dirname, "preload.mjs"),
+			preload: path.join(moduleDir, "../preload/index.mjs"),
 			nodeIntegration: false,
 			contextIsolation: true,
-			webSecurity: false,
+			sandbox: true,
+			webSecurity: true,
 			backgroundThrottling: false,
 		},
 	});
+
+	hardenWebContents(win);
 
 	// Maximize the window by default
 	win.maximize();
@@ -136,11 +155,14 @@ export function createSourceSelectorWindow(): BrowserWindow {
 		transparent: true,
 		backgroundColor: "#00000000",
 		webPreferences: {
-			preload: path.join(__dirname, "preload.mjs"),
+			preload: path.join(moduleDir, "../preload/index.mjs"),
 			nodeIntegration: false,
 			contextIsolation: true,
+			sandbox: true,
 		},
 	});
+
+	hardenWebContents(win);
 
 	if (VITE_DEV_SERVER_URL) {
 		win.loadURL(VITE_DEV_SERVER_URL + "?windowType=source-selector");
